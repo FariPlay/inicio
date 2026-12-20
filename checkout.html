@@ -215,6 +215,35 @@ footer{background:#08111F!important}
 }
 @media(prefers-reduced-motion:reduce){.prod-card,.order,.recarga-item,.co-card,.profile-card,.balance-card,.fp-sk{animation:none}}
 </style>
+<style id="ckup">
+.ck-steps{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 6px;position:relative}
+.ck-steps::before{content:"";position:absolute;left:18%;right:18%;top:31px;height:2px;background:#25344E}
+.ck-step{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;font-size:.7rem;font-weight:700;color:#8C9BB2}
+.ck-step i{width:30px;height:30px;border-radius:50%;background:#13213A;border:2px solid #25344E;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:.8rem;color:#8C9BB2;transition:.25s}
+.ck-step.on i{border-color:#E04A2B;color:#fff;box-shadow:0 0 0 4px rgba(224,74,43,.2)}.ck-step.on{color:#fff}
+.ck-step.done i{background:#3ECF6E;border-color:#3ECF6E;color:#06210f}.ck-step.done{color:#B6C3D8}
+.ck-sum{background:#0E1A2F;border:1px solid #25344E;border-radius:12px;padding:6px 14px}
+.ck-sum h4{font-size:.7rem;text-transform:uppercase;letter-spacing:.5px;color:#8C9BB2;padding:8px 0 2px}
+.ck-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed #25344E;font-size:.85rem}
+.ck-row:last-child{border-bottom:0}.ck-row span{color:#8C9BB2}.ck-row b{text-align:right;word-break:break-word}
+.ck-row.after b{color:#3ECF6E}.ck-row.neg b{color:#FF8A75}
+.ck-trust{display:flex;justify-content:space-between;gap:6px;margin-top:14px;flex-wrap:wrap}
+.ck-trust span{flex:1;min-width:92px;text-align:center;font-size:.68rem;font-weight:700;color:#8C9BB2;background:#0E1A2F;border:1px solid #25344E;border-radius:10px;padding:8px 4px}
+.ck-trust svg{width:16px;height:16px;display:block;margin:0 auto 4px;color:#5B9BFF}
+.ck-sheet{position:fixed;inset:0;z-index:400;background:rgba(4,10,22,.72);backdrop-filter:blur(4px);display:none;align-items:flex-end;justify-content:center}
+.ck-sheet.open{display:flex}
+.ck-sh{width:100%;max-width:480px;background:#0F1B30;border:1px solid #25344E;border-radius:20px 20px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));animation:ckUp .3s ease}
+@keyframes ckUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.ck-sh h3{font-size:1.1rem;font-weight:800;margin-bottom:8px;color:#fff}
+.ck-warn{margin:12px 0;font-size:.8rem;color:#FFB199;background:rgba(224,74,43,.1);border:1px solid rgba(224,74,43,.4);border-radius:10px;padding:10px 12px}
+.ck-go{display:block;width:100%;background:#E04A2B;color:#fff;border:0;border-radius:12px;padding:15px;font:inherit;font-weight:800;font-size:.95rem;cursor:pointer}
+.ck-no{display:block;margin:10px auto 0;background:none;border:0;color:#8C9BB2;font:inherit;font-weight:700;cursor:pointer}
+.ck-bar{display:none}
+@media(max-width:699px){.ck-bar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(8,17,31,.97);backdrop-filter:blur(10px);border-top:1px solid #25344E;padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:12px;transform:translateY(110%);transition:transform .3s}
+ .ck-bar.show{transform:none}.ck-bar span{display:block;font-size:.68rem;color:#8C9BB2;font-weight:700}.ck-bar b{font-size:1.2rem}
+ .ck-bar button{background:#E04A2B;color:#fff;border:0;border-radius:10px;padding:13px 20px;font:inherit;font-weight:800;cursor:pointer}.ck-bar button:disabled{background:#2A3A55;color:#7C8CA5}}
+@media(prefers-reduced-motion:reduce){.ck-sh{animation:none}.ck-bar{transition:none}}
+</style>
 </head>
 <body>
 
@@ -668,6 +697,42 @@ sb.auth.getSession().then(async function(r){
   var pe=await sb.from("pedidos").select("total").eq("user_id",uid),n=0,g=0;(pe.data||[]).forEach(function(p){n++;g+=Number(p.total)||0});var sd=await saldoDe(uid);
   pf.insertAdjacentHTML("afterend",'<div class="fp-stats"><div class="fp-stat"><b>'+n+'</b><span>Pedidos</span></div><div class="fp-stat"><b>'+money(g)+'</b><span>Gastado</span></div><div class="fp-stat"><b>'+money(sd)+'</b><span>Saldo</span></div></div>')}}
 });
+})();
+</script>
+<script id="ckup-js">
+(function(){
+var $=function(i){return document.getElementById(i)},btn=$("btnOk"),card=$("coCard");if(!btn||!card)return;
+var esc=function(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var money=function(n){return "$"+Number(n||0).toFixed(2)},num=function(t){var m=String(t||"").replace(",",".").match(/-?\d+(\.\d+)?/);return m?parseFloat(m[0]):NaN};
+card.insertAdjacentHTML("afterbegin",'<div class="ck-steps"><div class="ck-step done"><i>✓</i><span>Producto</span></div><div class="ck-step" id="ckS2"><i>2</i><span>Tus datos</span></div><div class="ck-step" id="ckS3"><i>3</i><span>Confirmar</span></div></div>');
+var tot=card.querySelector(".sum-row.total").closest(".co-row");
+tot.insertAdjacentHTML("beforebegin",'<div class="co-row"><div class="ck-sum" id="ckSum"></div></div>');
+var ico=function(p){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>'};
+var sn=card.querySelector(".secure-note");
+if(sn)sn.insertAdjacentHTML("afterend",'<div class="ck-trust"><span>'+ico('<path d="M12 3 4 6v6c0 5 3.4 8.5 8 9.5 4.6-1 8-4.5 8-9.5V6z"/><path d="m9 12 2 2 4-4"/>')+'Pago seguro</span><span>'+ico('<path d="M13 2 3 14h7l-1 8 10-12h-7z"/>')+'Entrega en minutos</span><span>'+ico('<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1"/><rect x="17" y="14" width="4" height="6" rx="1"/>')+'Soporte por WhatsApp</span></div>');
+document.body.insertAdjacentHTML("beforeend",'<div class="ck-bar" id="ckBar"><div><span>Total</span><b id="ckBarT">$0.00</b></div><button type="button" id="ckBarBtn">Comprar ahora</button></div><div class="ck-sheet" id="ckSheet" role="dialog" aria-modal="true"><div class="ck-sh"><h3>Confirma tu compra</h3><div class="ck-sum" id="ckShBody"></div><p class="ck-warn">Revisa bien: esta transacción no tiene reverso ni reembolso.</p><button type="button" class="ck-go" id="ckGo">Confirmar y pagar</button><button type="button" class="ck-no" id="ckNo">Revisar datos</button></div></div>');
+function datos(){var v=[];card.querySelectorAll("#fieldsRow input").forEach(function(i){if(i.value.trim())v.push(i.value.trim())});return v}
+function llenos(){var ins=card.querySelectorAll("#fieldsRow input"),ok=true;ins.forEach(function(i){if(!i.value.trim())ok=false});return ok}
+function filas(){var precio=num($("sTotal").textContent),saldo=num($("saldoTxt").textContent),c=datos(),r=[["Producto",$("svcName").textContent],["Juego",$("svcCat").textContent]];
+ if(c.length)r.push(["Cuenta",c.join(" · ")]);r.push(["Precio",money(precio)]);if(!isNaN(saldo))r.push(["Tu saldo",money(saldo)]);
+ var h=r.filter(function(x){return x[1]&&String(x[1]).trim()}).map(function(x){return '<div class="ck-row"><span>'+x[0]+'</span><b>'+esc(x[1])+'</b></div>'}).join("");
+ if(!isNaN(saldo)&&!isNaN(precio)){var d=saldo-precio;h+='<div class="ck-row after'+(d<0?' neg':'')+'"><span>Saldo después de comprar</span><b>'+(d<0?'Te faltan '+money(-d):money(d))+'</b></div>'}return h}
+function pintar(){$("ckSum").innerHTML='<h4>Resumen de tu pedido</h4>'+filas();
+ var ok=llenos()&&(!card.querySelector(".validate-btn")||!!card.querySelector(".validate-ok")),s2=$("ckS2");s2.className="ck-step"+(ok?" done":" on");s2.firstChild.textContent=ok?"✓":"2";
+ $("ckS3").className="ck-step"+(!btn.disabled?" on":"");$("ckBarT").textContent=$("sTotal").textContent;$("ckBarBtn").disabled=btn.disabled}
+["saldoTxt","sTotal","svcName","svcCat"].forEach(function(i){new MutationObserver(pintar).observe($(i),{childList:true,characterData:true,subtree:true})});
+new MutationObserver(pintar).observe($("fieldsRow"),{childList:true,subtree:true,attributes:true});
+new MutationObserver(pintar).observe(btn,{attributes:true,attributeFilter:["disabled"]});
+card.addEventListener("input",pintar);card.addEventListener("click",function(){setTimeout(pintar,50)});pintar();
+/* confirmación antes de pagar */
+function abrir(){$("ckShBody").innerHTML=filas();$("ckSheet").classList.add("open")}
+document.addEventListener("click",function(e){if(!e.target.closest("#btnOk"))return;if(window.__fpOk){window.__fpOk=false;return}e.preventDefault();e.stopImmediatePropagation();abrir()},true);
+$("ckGo").addEventListener("click",function(){$("ckSheet").classList.remove("open");window.__fpOk=true;btn.click()});
+$("ckNo").addEventListener("click",function(){$("ckSheet").classList.remove("open")});
+$("ckSheet").addEventListener("click",function(e){if(e.target===this)this.classList.remove("open")});
+/* barra de compra fija en el celular */
+$("ckBarBtn").addEventListener("click",function(){btn.click()});
+if("IntersectionObserver" in window)new IntersectionObserver(function(en){$("ckBar").classList.toggle("show",!en[0].isIntersecting&&card.offsetParent!==null)},{threshold:0}).observe(btn);
 })();
 </script>
 <!-- NAVIDAD:INICIO (se activa solo del 1 de dic al 6 de ene; ?navidad=1 para verla fuera de fecha, ?navidad=0 para apagarla) -->
