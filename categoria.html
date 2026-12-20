@@ -151,16 +151,6 @@ footer{background:#08111F!important}
 }
 @media(prefers-reduced-motion:reduce){.prod-card,.order,.recarga-item,.co-card,.profile-card,.balance-card,.fp-sk{animation:none}}
 </style>
-<style id="catup">
-.prod-card{gap:12px;padding:14px 16px}
-.prod-card>div:nth-child(2){flex:1;min-width:0}
-.prod-th{width:48px;height:48px;border-radius:12px;flex:none;background:#1A2B48 center/cover no-repeat;display:grid;place-items:center;color:#7FA9F0}
-.prod-th svg{width:24px;height:24px}
-.prod-price{font-size:1.2rem!important}
-.prod-buy{padding:10px 16px!important}
-.prod-note{font-size:.72rem;font-weight:700;margin-top:5px}.prod-note.ok{color:#3ECF6E}.prod-note.warn{color:#FFB199}
-.prod-prev{display:inline-block;margin-top:5px;font-size:.62rem;font-weight:800;text-transform:uppercase;color:#8DB4F5;background:rgba(63,134,242,.15);border:1px solid rgba(63,134,242,.35);border-radius:20px;padding:2px 8px}
-</style>
 </head>
 <body>
 
@@ -310,28 +300,6 @@ sb.auth.getSession().then(async function(r){
   var pe=await sb.from("pedidos").select("total").eq("user_id",uid),n=0,g=0;(pe.data||[]).forEach(function(p){n++;g+=Number(p.total)||0});var sd=await saldoDe(uid);
   pf.insertAdjacentHTML("afterend",'<div class="fp-stats"><div class="fp-stat"><b>'+n+'</b><span>Pedidos</span></div><div class="fp-stat"><b>'+money(g)+'</b><span>Gastado</span></div><div class="fp-stat"><b>'+money(sd)+'</b><span>Saldo</span></div></div>')}}
 });
-})();
-</script>
-<script id="catup-js">
-(function(){
-if(typeof sb==="undefined")return;var pl=document.getElementById("prodList");if(!pl)return;
-var saldo=null,comp={};
-var listo=sb.auth.getSession().then(async function(r){var se=r.data&&r.data.session;if(!se)return;var uid=se.user.id,s=0;
- var a=await sb.from("recargas").select("monto").eq("user_id",uid).eq("estado","confirmado"),b=await sb.from("pedidos").select("total").eq("user_id",uid).eq("metodo_pago","Saldo FariPlay");
- (a.data||[]).forEach(function(x){s+=Number(x.monto)});(b.data||[]).forEach(function(x){s-=Number(x.total)});saldo=s;
- var pe=await sb.from("pedidos").select("catalogo_id").eq("user_id",uid);(pe.data||[]).forEach(function(p){if(p.catalogo_id)comp[p.catalogo_id]=1})});
-function mejorar(){var cards=pl.querySelectorAll("a.prod-card");if(!cards.length||pl.dataset.up)return;pl.dataset.up="1";
- listo.then(function(){
-  var hero=document.getElementById("catHero"),bg=hero&&hero.style.backgroundImage,tipo=new URLSearchParams(location.search).get("tipo");
-  cards.forEach(function(c){var m=(c.getAttribute("href")||"").split("id=")[1]||"",id=decodeURIComponent(m),pe=c.querySelector(".prod-price"),p=parseFloat((pe?pe.textContent:"").replace("$",""))||0,info=c.firstElementChild;c.dataset.precio=p;
-   var th=document.createElement("span");th.className="prod-th";if(bg&&bg!=="none")th.style.backgroundImage=bg;else th.innerHTML=(typeof TIPO_ICONO!=="undefined"&&TIPO_ICONO[tipo])||"";c.insertBefore(th,c.firstChild);
-   if(saldo!==null)info.insertAdjacentHTML("beforeend",p<=saldo+1e-9?'<div class="prod-note ok">✓ Te alcanza con tu saldo</div>':'<div class="prod-note warn">Te faltan $'+(p-saldo).toFixed(2)+'</div>');
-   if(comp[id])info.insertAdjacentHTML("beforeend",'<span class="prod-prev">Lo compraste antes</span>')});
-  if(cards.length>1){pl.insertAdjacentHTML("beforebegin",'<div class="fp-chips" id="catSort"><button type="button" class="fp-chip on" data-s="asc">Menor precio</button><button type="button" class="fp-chip" data-s="desc">Mayor precio</button>'+(saldo!==null?'<button type="button" class="fp-chip" data-s="fit">Me alcanza</button>':'')+'</div>');
-   document.getElementById("catSort").addEventListener("click",function(e){var b=e.target.closest(".fp-chip");if(!b)return;this.querySelectorAll(".fp-chip").forEach(function(x){x.classList.toggle("on",x===b)});var m=b.dataset.s,arr=[].slice.call(pl.querySelectorAll("a.prod-card"));
-    arr.sort(function(a,b2){return m==="desc"?b2.dataset.precio-a.dataset.precio:a.dataset.precio-b2.dataset.precio});arr.forEach(function(c){pl.appendChild(c);c.style.display=(m==="fit"&&saldo!==null&&+c.dataset.precio>saldo)?"none":""})})}
- })}
-new MutationObserver(mejorar).observe(pl,{childList:true});mejorar();
 })();
 </script>
 <!-- NAVIDAD:INICIO (se activa solo del 1 de dic al 6 de ene; ?navidad=1 para verla fuera de fecha, ?navidad=0 para apagarla) -->
