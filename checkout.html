@@ -354,7 +354,7 @@ footer{background:#08111F!important}
 const SUPABASE_URL = "https://zdefkvvodijmrlhxvlrr.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_C0ur5kEiRQ0TYDpgtiaF8Q_w2lCVCQA";
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-const VAL_TOWN_URL = "https://demiacapital--0a4dc2f8a8e211f1a6ca1607ee4eb77e.web.val.run";
+const VAL_TOWN_URL = "https://zdefkvvodijmrlhxvlrr.supabase.co/functions/v1/proxy";
 const ADMIN_EMAIL = "hfarinango2707@gmail.com";
 const ICONO_CONTROLLER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="8" width="20" height="10" rx="5"/><path d="M7 11v4M5 13h4"/><circle cx="16" cy="11.5" r="1"/><circle cx="18.5" cy="14" r="1"/></svg>';
 const ICONO_GIFT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="12" rx="1"/><path d="M3 13h18M12 9v12"/><path d="M12 9c-1.5-3-4-4-5.5-2.5S6 9 12 9c6 0 6.5-4.9 5.5-6.5S13.5 6 12 9z"/></svg>';
@@ -496,7 +496,11 @@ function renderCampos(){
   let html = "";
   campos.forEach(c => {
     html += `<label class="field-label">${traducirCampo(c)}</label>`;
-    html += `<input type="text" class="field-input campo-input" data-key="${c.key}" placeholder="${c.placeholder || ''}">`;
+    if (c.type === "select" && Array.isArray(c.options) && c.options.length) {
+      html += `<select class="field-input campo-input" data-key="${c.key}"><option value="">Selecciona…</option>${c.options.map(o => `<option value="${String(o.value).replace(/"/g, "&quot;")}">${o.label || o.value}</option>`).join("")}</select>`;
+    } else {
+      html += `<input type="text" class="field-input campo-input" data-key="${c.key}" placeholder="${c.placeholder || ''}">`;
+    }
   });
   row.innerHTML = html;
 
@@ -711,8 +715,8 @@ var ico=function(p){return '<svg viewBox="0 0 24 24" fill="none" stroke="current
 var sn=card.querySelector(".secure-note");
 if(sn)sn.insertAdjacentHTML("afterend",'<div class="ck-trust"><span>'+ico('<path d="M12 3 4 6v6c0 5 3.4 8.5 8 9.5 4.6-1 8-4.5 8-9.5V6z"/><path d="m9 12 2 2 4-4"/>')+'Pago seguro</span><span>'+ico('<path d="M13 2 3 14h7l-1 8 10-12h-7z"/>')+'Entrega en minutos</span><span>'+ico('<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1"/><rect x="17" y="14" width="4" height="6" rx="1"/>')+'Soporte por WhatsApp</span></div>');
 document.body.insertAdjacentHTML("beforeend",'<div class="ck-bar" id="ckBar"><div><span>Total</span><b id="ckBarT">$0.00</b></div><button type="button" id="ckBarBtn">Comprar ahora</button></div><div class="ck-sheet" id="ckSheet" role="dialog" aria-modal="true"><div class="ck-sh"><h3>Confirma tu compra</h3><div class="ck-sum" id="ckShBody"></div><p class="ck-warn">Revisa bien: esta transacción no tiene reverso ni reembolso.</p><button type="button" class="ck-go" id="ckGo">Confirmar y pagar</button><button type="button" class="ck-no" id="ckNo">Revisar datos</button></div></div>');
-function datos(){var v=[];card.querySelectorAll("#fieldsRow input").forEach(function(i){if(i.value.trim())v.push(i.value.trim())});return v}
-function llenos(){var ins=card.querySelectorAll("#fieldsRow input"),ok=true;ins.forEach(function(i){if(!i.value.trim())ok=false});return ok}
+function datos(){var v=[];card.querySelectorAll("#fieldsRow input,#fieldsRow select").forEach(function(i){if(i.value.trim())v.push(i.tagName==="SELECT"?i.options[i.selectedIndex].text:i.value.trim())});return v}
+function llenos(){var ins=card.querySelectorAll("#fieldsRow input,#fieldsRow select"),ok=true;ins.forEach(function(i){if(!i.value.trim())ok=false});return ok}
 function filas(){var precio=num($("sTotal").textContent),saldo=num($("saldoTxt").textContent),c=datos(),r=[["Producto",$("svcName").textContent],["Juego",$("svcCat").textContent]];
  if(c.length)r.push(["Cuenta",c.join(" · ")]);r.push(["Precio",money(precio)]);if(!isNaN(saldo))r.push(["Tu saldo",money(saldo)]);
  var h=r.filter(function(x){return x[1]&&String(x[1]).trim()}).map(function(x){return '<div class="ck-row"><span>'+x[0]+'</span><b>'+esc(x[1])+'</b></div>'}).join("");

@@ -176,6 +176,7 @@ footer{background:#08111F!important}
 }
 @media(prefers-reduced-motion:reduce){.prod-card,.order,.recarga-item,.co-card,.profile-card,.balance-card,.fp-sk{animation:none}}
 </style>
+<style>.badge.rechazado{background:rgba(255,90,77,.12);color:#FF8A75;border:1px solid rgba(255,90,77,.35)}</style>
 </head>
 <body>
 
@@ -232,7 +233,7 @@ footer{background:#08111F!important}
 const SUPABASE_URL = "https://zdefkvvodijmrlhxvlrr.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_C0ur5kEiRQ0TYDpgtiaF8Q_w2lCVCQA";
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-const VAL_TOWN_URL = "https://demiacapital--0a4dc2f8a8e211f1a6ca1607ee4eb77e.web.val.run";
+const VAL_TOWN_URL = "https://zdefkvvodijmrlhxvlrr.supabase.co/functions/v1/proxy";
 
 let TODOS_LOS_PEDIDOS = [];
 
@@ -428,6 +429,20 @@ sb.auth.getSession().then(async function(r){
   var pe=await sb.from("pedidos").select("total").eq("user_id",uid),n=0,g=0;(pe.data||[]).forEach(function(p){n++;g+=Number(p.total)||0});var sd=await saldoDe(uid);
   pf.insertAdjacentHTML("afterend",'<div class="fp-stats"><div class="fp-stat"><b>'+n+'</b><span>Pedidos</span></div><div class="fp-stat"><b>'+money(g)+'</b><span>Gastado</span></div><div class="fp-stat"><b>'+money(sd)+'</b><span>Saldo</span></div></div>')}}
 });
+})();
+</script>
+<script id="autoact">
+(function(){
+if(typeof sb==="undefined"||typeof TODOS_LOS_PEDIDOS==="undefined")return;var hecho=false;
+new MutationObserver(async function(){
+ if(hecho||!TODOS_LOS_PEDIDOS.length)return;hecho=true;
+ var pend=TODOS_LOS_PEDIDOS.filter(function(p){return p.fazercards_order_id&&(p.estado==="pendiente"||p.estado==="confirmado")}).slice(0,5);if(!pend.length)return;
+ var s=(await sb.auth.getSession()).data.session;if(!s)return;var cambio=false;
+ for(var i=0;i<pend.length;i++){var p=pend[i];try{
+  var r=await fetch(VAL_TOWN_URL+"/?action=refresh-code",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+s.access_token},body:JSON.stringify({pedidoId:p.id})});var d=await r.json();
+  if(d.ok){if(d.codigo&&!p.entrega_codigo){p.entrega_codigo=d.codigo;cambio=true}if(d.estado&&d.estado!==p.estado){p.estado=d.estado;if(d.estado==="rechazado")p.total=0;cambio=true}}}catch(e){}}
+ if(cambio&&typeof aplicarFiltros==="function")aplicarFiltros();
+}).observe(document.getElementById("ordersList"),{childList:true});
 })();
 </script>
 <!-- NAVIDAD:INICIO (se activa solo del 1 de dic al 6 de ene; ?navidad=1 para verla fuera de fecha, ?navidad=0 para apagarla) -->
