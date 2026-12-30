@@ -244,6 +244,19 @@ footer{background:#08111F!important}
  .ck-bar button{background:#E04A2B;color:#fff;border:0;border-radius:10px;padding:13px 20px;font:inherit;font-weight:800;cursor:pointer}.ck-bar button:disabled{background:#2A3A55;color:#7C8CA5}}
 @media(prefers-reduced-motion:reduce){.ck-sh{animation:none}.ck-bar{transition:none}}
 </style>
+<style id="vcard">
+.validate-ok.vcard{display:none;gap:14px;align-items:flex-start;background:linear-gradient(160deg,#10233f,#0c1830);border:1px solid rgba(62,207,110,.45);border-radius:14px;padding:14px;margin-top:12px;color:#fff}
+.validate-ok.vcard.show{display:flex;animation:fpIn .4s both}
+.vc-av{width:52px;height:52px;border-radius:50%;flex:none;background:linear-gradient(135deg,#3F86F2,#E04A2B);display:grid;place-items:center;font-weight:800;font-size:1.3rem;box-shadow:0 0 0 3px rgba(62,207,110,.35)}
+.vc-body{min-width:0;flex:1}
+.vc-tag{font-size:.62rem;letter-spacing:1.5px;font-weight:800;color:#3ECF6E}
+.vc-name{display:block;font-size:1.15rem;line-height:1.2;margin:3px 0 9px;word-break:break-word;color:#fff}
+.vc-chips{display:flex;flex-wrap:wrap;gap:6px}
+.vc-chip{font-size:.74rem;font-weight:700;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:4px 9px;color:#EAF0FA}
+.vc-chip i{font-style:normal;color:#8C9BB2;margin-right:5px;font-weight:600}
+.vc-game{background:rgba(63,134,242,.18);border-color:rgba(63,134,242,.4)}
+.vc-note{font-size:.72rem;color:#8C9BB2;margin-top:9px}
+</style>
 </head>
 <body>
 
@@ -478,12 +491,49 @@ const CAMPO_LABEL_POR_TEXTO = [
   [/username/i, "Nombre de usuario"],
 ];
 
+const REGIONES_ES = {
+  "america":"América","americas":"América","north america":"Norteamérica","south america":"Sudamérica","latin america":"Latinoamérica","latam":"Latinoamérica",
+  "europe":"Europa","asia":"Asia","southeast asia":"Sudeste asiático","middle east":"Medio Oriente","africa":"África","brazil":"Brasil","brasil":"Brasil",
+  "global":"Global","other":"Otro","oceania":"Oceanía","russia":"Rusia","turkey":"Turquía","spain":"España","mexico":"México",
+};
+function traducirOpcion(t){
+  const s = String(t || "").trim(), m = REGIONES_ES[s.toLowerCase()];
+  return m || s.replace(/\bserver\b/gi, "Servidor").replace(/\bregion\b/gi, "Región").replace(/\bglobal\b/gi, "Global");
+}
 function traducirCampo(c){
   const key = (c.key || "").toLowerCase().replace(/[^a-z0-9]/g, "_");
   if (CAMPO_LABEL_POR_KEY[key]) return CAMPO_LABEL_POR_KEY[key];
-  const label = c.label || c.key || "";
-  for (const [patron, esp] of CAMPO_LABEL_POR_TEXTO) if (patron.test(label)) return esp;
-  return label; // si no reconocemos el campo, mostramos el original antes que nada en blanco
+  const txt = ((c.label || "") + " " + (c.key || "")).toLowerCase();
+  if (/server|srv|servidor/.test(txt)) return "Servidor";
+  if (/zone|zona/.test(txt)) return "ID de zona";
+  if (/char|role|personaje/.test(txt)) return "ID de personaje";
+  if (/account|acct|cuenta/.test(txt)) return "ID de cuenta";
+  if (/player|uid|game\s*id|gameid|jugador/.test(txt)) return "ID del jugador";
+  if (/user\s*id|userid|usuario/.test(txt)) return "ID de usuario";
+  if (/region|región/.test(txt)) return "Región";
+  if (/e-?mail|correo/.test(txt)) return "Correo electrónico";
+  if (/phone|tel[eé]f|celular/.test(txt)) return "Número de teléfono";
+  if (/nick|ign|apodo/.test(txt)) return "Apodo";
+  if (/user\s*name|username/.test(txt)) return "Nombre de usuario";
+  for (const [patron, esp] of CAMPO_LABEL_POR_TEXTO) if (patron.test(c.label || "")) return esp;
+  if (/\bid\b/.test(txt)) return "ID del jugador";
+  return c.label || c.key || "";
+}
+
+/* ---------- tarjeta "Jugador encontrado" ---------- */
+function pintarJugador(nombre){
+  const esc = t => String(t == null ? "" : t).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+  document.getElementById("validateNombre").textContent = nombre || "Cuenta verificada";
+  document.getElementById("vcAv").textContent = nombre ? (Array.from(String(nombre).trim())[0] || "✓").toUpperCase() : "✓";
+  const chips = [];
+  document.querySelectorAll("#fieldsRow .campo-input").forEach(inp => {
+    const lab = inp.previousElementSibling && inp.previousElementSibling.classList.contains("field-label") ? inp.previousElementSibling.textContent : "";
+    const val = inp.tagName === "SELECT" ? (inp.options[inp.selectedIndex] || {}).text : inp.value.trim();
+    if (val) chips.push('<span class="vc-chip"><i>' + esc(lab) + '</i>' + esc(val) + '</span>');
+  });
+  const juego = (document.getElementById("svcCat") || {}).textContent;
+  if (juego) chips.push('<span class="vc-chip vc-game">' + esc(juego) + '</span>');
+  document.getElementById("vcChips").innerHTML = chips.join("");
 }
 
 function renderCampos(){
@@ -497,7 +547,7 @@ function renderCampos(){
   campos.forEach(c => {
     html += `<label class="field-label">${traducirCampo(c)}</label>`;
     if (c.type === "select" && Array.isArray(c.options) && c.options.length) {
-      html += `<select class="field-input campo-input" data-key="${c.key}"><option value="">Selecciona…</option>${c.options.map(o => `<option value="${String(o.value).replace(/"/g, "&quot;")}">${o.label || o.value}</option>`).join("")}</select>`;
+      html += `<select class="field-input campo-input" data-key="${c.key}"><option value="">Selecciona…</option>${c.options.map(o => `<option value="${String(o.value).replace(/"/g, "&quot;")}">${traducirOpcion(o.label || o.value)}</option>`).join("")}</select>`;
     } else {
       html += `<input type="text" class="field-input campo-input" data-key="${c.key}" placeholder="${c.placeholder || ''}">`;
     }
@@ -509,7 +559,7 @@ function renderCampos(){
       <div class="validate-row">
         <button type="button" class="validate-btn" id="btnValidar">Validar ID</button>
       </div>
-      <div class="validate-ok" id="validateOk">✓ <span id="validateNombre"></span></div>
+      <div class="validate-ok vcard" id="validateOk"><div class="vc-av" id="vcAv">✓</div><div class="vc-body"><span class="vc-tag">✓ JUGADOR ENCONTRADO</span><b class="vc-name" id="validateNombre"></b><div class="vc-chips" id="vcChips"></div><p class="vc-note">Verifica que sea tu cuenta antes de comprar.</p></div></div>
       <p class="validate-err" id="validateErr"></p>`;
     document.getElementById("btnValidar").addEventListener("click", validarId);
   }
@@ -559,7 +609,7 @@ async function validarId(){
       errEl.classList.add("show");
       idValidado = false;
     } else {
-      document.getElementById("validateNombre").textContent = data.nombre || "ID válido";
+      pintarJugador(data.nombre);
       okEl.classList.add("show");
       idValidado = true;
     }
