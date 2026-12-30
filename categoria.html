@@ -151,6 +151,28 @@ footer{background:#08111F!important}
 }
 @media(prefers-reduced-motion:reduce){.prod-card,.order,.recarga-item,.co-card,.profile-card,.balance-card,.fp-sk{animation:none}}
 </style>
+<style id="pk">
+#prodList{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:700px){#prodList{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1000px){#prodList{grid-template-columns:repeat(4,1fr)}}
+#prodList>.empty,#prodList>.loading,#prodList>p{grid-column:1/-1}
+.fp-sk{height:150px!important;margin-bottom:0!important;border-radius:16px!important}
+.prod-badge{display:none!important}
+.prod-card.pk{display:flex!important;flex-direction:column;align-items:stretch!important;justify-content:flex-start!important;gap:0!important;padding:14px!important;margin:0!important;border-radius:16px;position:relative;overflow:hidden;background:linear-gradient(160deg,#16253F,#0F1B30)!important;border:1px solid #25344E!important;transition:transform .2s,border-color .2s,box-shadow .2s}
+.prod-card.pk::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#E04A2B,#F5B700)}
+.prod-card.pk::after{content:"";position:absolute;right:-26px;top:-26px;width:86px;height:86px;border-radius:50%;background:rgba(63,134,242,.12)}
+.prod-card.pk:hover{transform:translateY(-3px);border-color:#E04A2B!important;box-shadow:0 14px 28px -16px rgba(224,74,43,.7)}
+.pk-ico{display:block;width:62px;height:62px;margin:-2px 0 6px -4px;position:relative;z-index:1;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4))}
+.pk-ico svg{width:100%;height:100%;display:block}
+.pk-amt{font-size:1.75rem;font-weight:800;line-height:1;letter-spacing:-.02em;color:#fff;position:relative;z-index:1}
+.pk-amt em{font-style:normal;font-size:.95rem;color:#3ECF6E;margin-left:5px}
+.pk-title{font-size:1rem;font-weight:800;line-height:1.25;color:#fff;position:relative;z-index:1;min-height:2.5em}
+.pk-name{font-size:.78rem;color:#B6C3D8;margin-top:5px;line-height:1.3;min-height:2.1em;position:relative;z-index:1}
+.pk-price{font-size:1.2rem;font-weight:800;color:#FF8A65;margin:10px 0 9px;position:relative;z-index:1}
+.pk-btn{background:#E04A2B;color:#fff;text-align:center;font-weight:800;font-size:.8rem;border-radius:10px;padding:10px;text-transform:uppercase;letter-spacing:.4px;position:relative;z-index:1}
+.prod-card.pk:hover .pk-btn{background:#F0583A}
+@media(prefers-reduced-motion:reduce){.prod-card.pk{transition:none}}
+</style>
 </head>
 <body>
 
@@ -300,6 +322,56 @@ sb.auth.getSession().then(async function(r){
   var pe=await sb.from("pedidos").select("total").eq("user_id",uid),n=0,g=0;(pe.data||[]).forEach(function(p){n++;g+=Number(p.total)||0});var sd=await saldoDe(uid);
   pf.insertAdjacentHTML("afterend",'<div class="fp-stats"><div class="fp-stat"><b>'+n+'</b><span>Pedidos</span></div><div class="fp-stat"><b>'+money(g)+'</b><span>Gastado</span></div><div class="fp-stat"><b>'+money(sd)+'</b><span>Saldo</span></div></div>')}}
 });
+})();
+</script>
+<script id="pk-js">
+(function(){
+var pl=document.getElementById("prodList");if(!pl)return;
+var esc=function(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var TR=[[/diamonds?/gi,"Diamantes"],[/gems?/gi,"Gemas"],[/coins?/gi,"Monedas"],[/credits?/gi,"Créditos"],[/points?/gi,"Puntos"],[/weekly\s*pass/gi,"Pase semanal"],[/monthly\s*pass/gi,"Pase mensual"],[/membership/gi,"Membresía"],[/bonus/gi,"Bono"]];
+/* degradados compartidos para los iconos */
+document.body.insertAdjacentHTML("afterbegin",'<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'+
+ '<radialGradient id="gCoin" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#FFF1A8"/><stop offset=".5" stop-color="#F5B700"/><stop offset="1" stop-color="#D99200"/></radialGradient>'+
+ '<linearGradient id="gCard" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3F86F2"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient>'+
+ '<linearGradient id="gPass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A78BFA"/><stop offset="1" stop-color="#5B2BD6"/></linearGradient>'+
+ '<linearGradient id="gRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF7A5C"/><stop offset="1" stop-color="#D9381E"/></linearGradient>'+
+ '</defs></svg>');
+var PAL={blue:["#B8F0FF","#38B6FF","#6FD0FF","#1E8FE8","#1568C8"],green:["#B5F7D0","#2FCF7D","#6BE8A4","#17A863","#0E7F4B"],deep:["#8FD8F5","#2A8FD0","#4FB2E6","#166BB0","#0F4F8C"]};
+var SPARK=function(x,y,s){return '<path transform="translate('+x+' '+y+') scale('+s+')" d="M0 -6l1.6 4.4L6 0l-4.4 1.6L0 6l-1.6-4.4L-6 0l4.4-1.6z" fill="#fff"/>'};
+function gem(x,y,s,p){return '<g transform="translate('+x+' '+y+') scale('+s+')"><path d="M16 14h32l10 14H6z" fill="'+p[0]+'"/><path d="M6 28h14l12 30z" fill="'+p[1]+'"/><path d="M20 28h12v30z" fill="'+p[2]+'"/><path d="M32 28h12L32 58z" fill="'+p[3]+'"/><path d="M44 28h14L32 58z" fill="'+p[4]+'"/><path d="M16 14l4 14M32 14v14M48 14l-4 14" stroke="#fff" stroke-opacity=".55" stroke-width="1.2" fill="none"/></g>'}
+function gems(t,p){if(t===1)return gem(4,6,.9,p)+SPARK(54,10,1);
+ if(t===2)return gem(0,18,.6,PAL.deep)+gem(16,4,.82,p)+SPARK(10,14,.8)+SPARK(58,10,1);
+ return gem(-3,22,.55,PAL.deep)+gem(33,22,.55,PAL.deep)+gem(11,2,.86,p)+SPARK(8,12,.8)+SPARK(58,12,1)}
+function coin(cx,cy,r){return '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="#C97F00"/><circle cx="'+cx+'" cy="'+cy+'" r="'+(r*.88)+'" fill="url(#gCoin)"/><circle cx="'+cx+'" cy="'+cy+'" r="'+(r*.62)+'" fill="none" stroke="#FFF1A8" stroke-width="1.6" opacity=".9"/><text x="'+cx+'" y="'+(cy+r*.34)+'" text-anchor="middle" font-size="'+(r*.95)+'" font-weight="800" font-family="Arial,sans-serif" fill="#B87300">$</text><path d="M'+(cx-r*.55)+' '+(cy-r*.45)+'a'+(r*.75)+' '+(r*.75)+' 0 0 1 '+(r*.5)+' -'+(r*.3)+'" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none" opacity=".75"/>'}
+function coins(t){if(t===1)return coin(32,34,23)+SPARK(54,10,1);
+ if(t===2)return coin(22,40,17)+coin(38,29,20)+SPARK(56,10,1);
+ return coin(18,42,15)+coin(46,42,15)+coin(32,27,20)+SPARK(8,12,.8)+SPARK(58,12,1)}
+var GIFT='<rect x="10" y="30" width="44" height="27" rx="3" fill="url(#gRed)"/><rect x="7" y="21" width="50" height="12" rx="3" fill="#FF6B4A"/><rect x="28" y="21" width="8" height="36" fill="#FFD04A"/><rect x="28" y="21" width="3" height="36" fill="#FFF1A8" opacity=".7"/><path d="M32 21c-11-13-22-6-15-1 4 3 10 1 15 1z" fill="#FFB800"/><path d="M32 21c11-13 22-6 15-1-4 3-10 1-15 1z" fill="#F5B700"/><circle cx="32" cy="21" r="4.2" fill="#FFD04A" stroke="#D99200" stroke-width="1.2"/>'+SPARK(56,12,1);
+var CARD='<g transform="rotate(-8 32 32)"><rect x="5" y="15" width="54" height="35" rx="6" fill="url(#gCard)"/><rect x="5" y="23" width="54" height="7" fill="#fff" opacity=".28"/><rect x="11" y="37" width="17" height="4" rx="2" fill="#fff" opacity=".9"/><rect x="11" y="43" width="10" height="3" rx="1.5" fill="#fff" opacity=".55"/><circle cx="48" cy="40" r="7" fill="#FF6B4A"/><circle cx="42" cy="40" r="7" fill="#F5B700" opacity=".95"/></g>'+SPARK(56,10,1);
+var PASS='<path d="M7 16h50v11a5 5 0 0 0 0 10v11H7V37a5 5 0 0 0 0-10z" fill="url(#gPass)"/><path d="M20 19v26" stroke="#fff" stroke-opacity=".4" stroke-width="1.6" stroke-dasharray="3 3"/><path d="M40 20l3.6 7.4 8.1 1.2-5.9 5.7 1.4 8L40 38.4 32.8 42.3l1.4-8-5.9-5.7 8.1-1.2z" fill="#FFD04A" stroke="#E6A100" stroke-width="1"/>'+SPARK(12,12,.8);
+function tipoDe(nombre,num){var s=nombre.toLowerCase();
+ if(/pass|pase|member|membres|subscr|suscrip/.test(s))return"pass";
+ if(/diamond|diamante|crystal|cristal/.test(s))return"gem";
+ if(/\bgems?\b|gemas?|jewel/.test(s))return"gemg";
+ if(/coin|moned|credit|créd|point|punto|token|ficha|gold|oro|cash|\buc\b|\bcp\b/.test(s))return"coin";
+ if(/\bbox\b|caja|bundle|combo/.test(s)&&!num)return"gift";
+ if(/gift|tarjeta|card|voucher|cup[oó]n|steam|play|xbox|nintendo|netflix|spotify|itunes|apple|roblox/.test(s)&&!num)return"card";
+ return num?"gem":"gift"}
+function mejorar(){if(pl.dataset.pk)return;var cards=pl.querySelectorAll("a.prod-card");if(!cards.length)return;pl.dataset.pk="1";
+ var items=[];
+ cards.forEach(function(a){var n=a.querySelector(".prod-name"),p=a.querySelector(".prod-price");if(!n||!p)return;
+  var nombre=n.textContent.trim(),precio=p.textContent.trim(),m=nombre.match(/^\$?\s*(\d[\d.,]*)(\s*\+\s*\d[\d.,]*)?\s*(.*)$/);
+  items.push({a:a,nombre:nombre,precio:precio,val:parseFloat(precio.replace("$",""))||0,m:m,tipo:tipoDe(nombre,!!m)})});
+ var grupos={};items.forEach(function(it){(grupos[it.tipo]=grupos[it.tipo]||[]).push(it)});
+ Object.keys(grupos).forEach(function(k){var g=grupos[k].slice().sort(function(x,y){return x.val-y.val});g.forEach(function(it,i){it.nivel=g.length<2?1:Math.min(3,1+Math.floor(i*3/g.length))})});
+ items.forEach(function(it,i){var a=it.a,m=it.m,cuerpo,svg;
+  if(m){var resto=m[3];TR.forEach(function(t){resto=resto.replace(t[0],t[1])});
+   cuerpo='<div class="pk-amt">'+esc(m[1])+(m[2]?'<em>'+esc(m[2].replace(/\s+/g,""))+'</em>':'')+'</div><div class="pk-name">'+esc(resto||"")+'</div>'}
+  else cuerpo='<div class="pk-title">'+esc(it.nombre)+'</div>';
+  svg=it.tipo==="gem"?gems(it.nivel,PAL.blue):it.tipo==="gemg"?gems(it.nivel,PAL.green):it.tipo==="coin"?coins(it.nivel):it.tipo==="pass"?PASS:it.tipo==="card"?CARD:GIFT;
+  a.classList.add("pk");a.style.animationDelay=Math.min(i,8)*0.04+"s";
+  a.innerHTML='<span class="pk-ico"><svg viewBox="0 0 64 64" aria-hidden="true">'+svg+'</svg></span>'+cuerpo+'<div class="pk-price">'+esc(it.precio)+'</div><span class="pk-btn">Comprar</span>'})}
+new MutationObserver(mejorar).observe(pl,{childList:true});mejorar();
 })();
 </script>
 <!-- NAVIDAD:INICIO (se activa solo del 1 de dic al 6 de ene; ?navidad=1 para verla fuera de fecha, ?navidad=0 para apagarla) -->
