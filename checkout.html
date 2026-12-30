@@ -503,12 +503,12 @@ function traducirOpcion(t){
 function traducirCampo(c){
   const key = (c.key || "").toLowerCase().replace(/[^a-z0-9]/g, "_");
   if (CAMPO_LABEL_POR_KEY[key]) return CAMPO_LABEL_POR_KEY[key];
-  const txt = ((c.label || "") + " " + (c.key || "")).toLowerCase();
+  const txt = ((c.label || "") + " " + (c.key || "")).toLowerCase().replace(/[_\-]+/g, " ");
   if (/server|srv|servidor/.test(txt)) return "Servidor";
   if (/zone|zona/.test(txt)) return "ID de zona";
   if (/char|role|personaje/.test(txt)) return "ID de personaje";
   if (/account|acct|cuenta/.test(txt)) return "ID de cuenta";
-  if (/player|uid|game\s*id|gameid|jugador/.test(txt)) return "ID del jugador";
+  if (/player|uid|game\s*user|game\s*id|gameid|user\s*id|userid|jugador|usuario/.test(txt)) return "ID del jugador";
   if (/user\s*id|userid|usuario/.test(txt)) return "ID de usuario";
   if (/region|región/.test(txt)) return "Región";
   if (/e-?mail|correo/.test(txt)) return "Correo electrónico";
@@ -517,7 +517,11 @@ function traducirCampo(c){
   if (/user\s*name|username/.test(txt)) return "Nombre de usuario";
   for (const [patron, esp] of CAMPO_LABEL_POR_TEXTO) if (patron.test(c.label || "")) return esp;
   if (/\bid\b/.test(txt)) return "ID del jugador";
-  return c.label || c.key || "";
+  // último recurso: nunca mostrar el nombre técnico tal cual; se traduce palabra por palabra
+  const P = { id: "ID", user: "usuario", game: "juego", zone: "zona", server: "servidor", player: "jugador", name: "nombre", number: "número", code: "código", email: "correo", account: "cuenta", role: "personaje", character: "personaje", region: "región", nickname: "apodo", username: "usuario", phone: "teléfono", country: "país" };
+  const base = String(c.label || c.key || "").toLowerCase().replace(/[_\-]+/g, " ").trim();
+  const frase = base.split(/\s+/).filter(Boolean).map(w => P[w] || w).join(" ");
+  return frase.charAt(0).toUpperCase() + frase.slice(1);
 }
 
 /* ---------- tarjeta "Jugador encontrado" ---------- */
