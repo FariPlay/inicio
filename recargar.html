@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script id="biz-early">try{var k=Object.keys(localStorage).filter(function(x){return /^sb-.+-auth-token$/.test(x)})[0],u=k&&JSON.parse(localStorage.getItem(k)).user.id;if(u&&localStorage.getItem("fpBiz")===u){document.documentElement.classList.add("biz");}}catch(e){}</script>
+
 <meta name="color-scheme" content="dark">
 
 <meta charset="UTF-8">
@@ -238,6 +240,36 @@ footer{background:#08111F!important}
  html.fp-app.fp-tab body{padding-bottom:72px}
 }
 @media(prefers-reduced-motion:reduce){.prod-card,.order,.recarga-item,.co-card,.profile-card,.balance-card,.fp-sk{animation:none}}
+</style>
+<style id="biz">
+html.biz{--bg-0:#F3F5F8;--bg-1:#fff;--bg-2:#fff;--ink:#0F1B2D;--ink-dim:#3B4A5F;--ink-faint:#66758A;--muted:#66758A;--line:#D9E0E9;--blue:#0B4AA6;--blue-2:#0B4AA6;--orange:#0B4AA6;--orange-2:#0B4AA6;--font:'IBM Plex Sans',Arial,sans-serif;--font-d:var(--font);--font-b:var(--font);--font-m:var(--font);color-scheme:light}
+html.biz body{background:#F3F5F8!important;color:#0F1B2D}
+html.biz .navtog span{background:#C9D6EA!important}
+html.biz .nv-snow,html.biz .nv-lights,html.biz .nv-modal,html.biz .nv-strip,html.biz .nv-hat,html.biz .nv-kicker{display:none!important}
+html.biz .co-card,html.biz .balance-card,html.biz .profile-card,html.biz .card,html.biz .state-card,html.biz .order,html.biz .recarga-item,html.biz .step-box{background:#fff!important;color:#0F1B2D;border:1px solid #D9E0E9!important;border-top:3px solid #0B3D91!important;border-radius:8px!important;box-shadow:none!important}
+html.biz .order{border-top:1px solid #D9E0E9!important;border-left:4px solid #0B4AA6!important}
+html.biz .balance-card{background:#0B1F3A!important;color:#fff;border:0!important}
+html.biz .balance-label{color:#C9D6EA!important}html.biz .balance-value{color:#fff!important}
+html.biz .field-input,html.biz .filter-field input,html.biz .search-box input,html.biz select{background:#fff!important;color:#0F1B2D!important;border:1px solid #B9C4D3!important;border-radius:6px!important}
+html.biz .btn-ok,html.biz .btn--fire,html.biz .prod-buy,html.biz .ov-btn,html.biz .wallet-btn,html.biz .save-btn{background:#0B4AA6!important;color:#fff!important;border-radius:6px!important;box-shadow:none!important}
+html.biz .btn-ok:disabled{background:#D9E0E9!important;color:#8694A8!important}
+html.biz .validate-btn{background:#fff!important;color:#0B4AA6!important;border:1px solid #0B4AA6!important}
+html.biz .profile-avatar{background:#0B3D91!important;color:#fff!important;box-shadow:none!important}
+html.biz .section-title,html.biz .step-title,html.biz .order-total,html.biz .saldo-val{color:#0B4AA6!important}
+html.biz .badge.entregado{background:#E3F4EA;color:#0E7A4B;border-color:#A9D9BC}html.biz .badge.pendiente,html.biz .badge.confirmado{background:#FFF4D6;color:#9A5B00;border-color:#F1D38A}html.biz .badge.rechazado{background:#FBE5E5;color:#B42318;border-color:#EBB0B0}
+html.biz .ck-steps::before{background:#D9E0E9}html.biz .ck-step{color:#66758A}html.biz .ck-step.on{color:#0F1B2D}
+html.biz .ck-step i{background:#fff;border-color:#B9C4D3;color:#66758A}html.biz .ck-step.on i{border-color:#0B4AA6;color:#0B4AA6;box-shadow:0 0 0 4px rgba(11,74,166,.15)}html.biz .ck-step.done i{background:#0E7A4B;border-color:#0E7A4B;color:#fff}
+html.biz .ck-sum{background:#F7F9FC;border-color:#D9E0E9}html.biz .ck-row{border-bottom-color:#D9E0E9}html.biz .ck-row b{color:#0F1B2D}html.biz .ck-row.after b{color:#0E7A4B}html.biz .ck-sum h4{color:#66758A}
+html.biz .ck-trust span{background:#F7F9FC;border-color:#D9E0E9;color:#66758A}html.biz .ck-trust svg{color:#0B4AA6}
+html.biz .ck-sh{background:#fff;border-color:#D9E0E9}html.biz .ck-sh h3{color:#0F1B2D}html.biz .ck-go,html.biz .ck-bar button{background:#0B4AA6!important}
+html.biz .ck-bar{background:rgba(255,255,255,.97);border-top-color:#D9E0E9}html.biz .ck-bar b{color:#0F1B2D}
+html.biz .notice{background:#FFF8E6;border-color:#F1D38A;border-left-color:#B7791F}html.biz .notice b{color:#7A4B00}html.biz .notice p{color:#5A4A2B}html.biz .notice svg{stroke:#B7791F}
+html.biz .validate-ok.vcard{background:#F3FAF6;border-color:#9AD3B2;color:#0F1B2D}html.biz .vc-name{color:#0F1B2D}html.biz .vc-chip{background:#fff;border-color:#D9E0E9;color:#0F1B2D}html.biz .vc-chip i,html.biz .vc-note{color:#66758A}html.biz .vc-tag{color:#0E7A4B}html.biz .vc-av{background:#0B3D91;box-shadow:0 0 0 3px rgba(14,122,75,.3)}
+html.biz .fp-chip{background:#fff;border-color:#D9E0E9;color:#3B4A5F}html.biz .fp-chip.on{background:#0B4AA6;border-color:#0B4AA6;color:#fff}
+html.biz .fp-stat{background:#fff;border-color:#D9E0E9}html.biz .fp-stat b{color:#0F1B2D}html.biz .fp-stat span{color:#66758A}
+html.biz .saldo-bar{background:#0B1F3A}
+html.biz .tabbar{background:#fff!important;border-top-color:#D9E0E9!important}html.biz .tabbar a{color:#66758A}html.biz .tabbar a.on{color:#0B4AA6}html.biz .tabbar a.mid svg{background:#0B4AA6;box-shadow:none}
+html.biz .nav{background:#fff!important;border-color:#D9E0E9!important;color:#0F1B2D!important}html.biz .nav-link{color:#0F1B2D!important;border-bottom-color:#EDF0F4!important}html.biz .nav-section-title,html.biz .nav-account-email{color:#66758A!important}
 </style>
 </head>
 <body>
@@ -648,6 +680,16 @@ sb.auth.getSession().then(async function(r){
   pf.insertAdjacentHTML("afterend",'<div class="fp-stats"><div class="fp-stat"><b>'+n+'</b><span>Pedidos</span></div><div class="fp-stat"><b>'+money(g)+'</b><span>Gastado</span></div><div class="fp-stat"><b>'+money(sd)+'</b><span>Saldo</span></div></div>')}}
 });
 })();
+</script>
+<script id="biz-js">
+(function(){
+var cli=window.fpSb||(typeof sb!=="undefined"?sb:null);if(!cli)return;var H=document.documentElement;
+cli.auth.getSession().then(async function(r){var s=r.data&&r.data.session;
+ if(!s){try{localStorage.removeItem("fpBiz")}catch(e){}H.classList.remove("biz");return}
+ var c=await cli.from("cuentas_negocio").select("activo").eq("user_id",s.user.id).maybeSingle(),es=!!(c.data&&c.data.activo);
+ try{es?localStorage.setItem("fpBiz",s.user.id):localStorage.removeItem("fpBiz")}catch(e){}
+ H.classList.toggle("biz",es);
+ if(es){;var l=document.querySelector('#nav a[href="perfil.html"]');if(l&&!document.querySelector('#nav a[href="negocio.html"]'))l.insertAdjacentHTML("beforebegin",'<a href="negocio.html" class="nav-link">Panel de negocio</a>')}})})();
 </script>
 <!-- NAVIDAD:INICIO (se activa solo del 1 de dic al 6 de ene; ?navidad=1 para verla fuera de fecha, ?navidad=0 para apagarla) -->
 <style id="navidad">

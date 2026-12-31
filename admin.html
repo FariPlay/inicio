@@ -329,6 +329,9 @@ footer{background:#08111F!important}
 .usr-id{font-family:monospace;font-weight:800;font-size:.82rem;color:var(--orange-2);background:rgba(224,74,43,.12);border:1px solid rgba(224,74,43,.35);border-radius:6px;padding:4px 8px;white-space:nowrap}
 .usr-biz{font-size:.62rem;font-weight:800;text-transform:uppercase;background:rgba(63,134,242,.18);color:#8DB4F5;border-radius:20px;padding:2px 8px;margin-left:6px}
 </style>
+<style>.usr-stat{flex-wrap:wrap}.usr-sort{display:flex;gap:8px;overflow-x:auto;margin-bottom:10px}
+.usr-right{display:flex;flex-direction:column;align-items:flex-end;gap:5px}.usr-saldo{font-weight:800;font-size:.95rem;color:#8C9BB2}.usr-saldo.pos{color:#3ECF6E}
+.fp-chip{flex:none;background:#13213A;border:1px solid #25344E;color:#B6C3D8;font:inherit;font-weight:700;font-size:.8rem;border-radius:999px;padding:8px 14px;cursor:pointer}.fp-chip.on{background:#E04A2B;border-color:#E04A2B;color:#fff}</style>
 </head>
 <body>
 
@@ -391,7 +394,8 @@ footer{background:#08111F!important}
   </div>
 
   <div class="panel" id="panelUsuarios">
-    <div class="usr-stat"><div><span class="usr-num" id="usrTotal">—</span><span class="usr-cap">usuarios registrados</span></div><button type="button" class="usr-refresh" id="usrRefresh">Actualizar</button></div>
+    <div class="usr-stat"><div><span class="usr-num" id="usrTotal">—</span><span class="usr-cap">usuarios registrados</span></div><div><span class="usr-num" id="usrSaldoTotal">$0.00</span><span class="usr-cap">saldo total de todas las cuentas</span></div><button type="button" class="usr-refresh" id="usrRefresh">Actualizar</button></div>
+    <div class="usr-sort"><button type="button" class="fp-chip on" data-o="rec">Más recientes</button><button type="button" class="fp-chip" data-o="saldo">Mayor saldo</button><button type="button" class="fp-chip" data-o="con">Solo con saldo</button></div>
     <input type="search" id="usrSearch" class="neg-in" placeholder="Buscar por correo, nombre o N° de cliente (FP-…)">
     <p class="cat-custom-hint" id="usrCount"></p>
     <div id="usrList"><p class="msg">Cargando usuarios…</p></div>
@@ -1525,28 +1529,32 @@ document.getElementById("negList").addEventListener("click", async (e) => {
 });
 
 /* ---------- usuarios registrados ---------- */
-let USUARIOS = [];
+let USUARIOS = [], ORDEN_USR = "rec";
 const escU = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 function pintarUsuarios(){
   const q = document.getElementById("usrSearch").value.trim().toLowerCase();
-  const lista = !q ? USUARIOS : USUARIOS.filter(u => (u.email || "").toLowerCase().includes(q) || (u.nombre || "").toLowerCase().includes(q) || (u.numero_cliente || "").toLowerCase().includes(q));
-  document.getElementById("usrCount").textContent = q ? lista.length + " resultado(s) de " + USUARIOS.length : "";
+  let lista = !q ? USUARIOS.slice() : USUARIOS.filter(u => (u.email || "").toLowerCase().includes(q) || (u.nombre || "").toLowerCase().includes(q) || (u.numero_cliente || "").toLowerCase().includes(q));
+  if (ORDEN_USR === "saldo") lista.sort((x, y) => Number(y.saldo) - Number(x.saldo));
+  if (ORDEN_USR === "con") lista = lista.filter(u => Number(u.saldo) > 0.0049).sort((x, y) => Number(y.saldo) - Number(x.saldo));
+  document.getElementById("usrCount").textContent = (q || ORDEN_USR === "con") ? lista.length + " resultado(s) de " + USUARIOS.length : "";
   document.getElementById("usrList").innerHTML = lista.length ? lista.map(u => `<div class="usr-row">
     <div><div class="usr-name">${escU(u.nombre) || "Sin nombre"}${u.es_negocio ? '<span class="usr-biz">Negocio</span>' : ""}</div>
     <div class="usr-mail">${escU(u.email)}</div>
     <div class="usr-date">Registrado: ${new Date(u.creado_at).toLocaleDateString("es-EC", { year: "numeric", month: "short", day: "numeric" })}</div></div>
-    <span class="usr-id">${escU(u.numero_cliente)}</span></div>`).join("") : '<p class="msg">No se encontraron usuarios.</p>';
+    <div class="usr-right"><span class="usr-saldo ${Number(u.saldo) > 0.0049 ? "pos" : ""}">$${Number(u.saldo).toFixed(2)}</span><span class="usr-id">${escU(u.numero_cliente)}</span></div></div>`).join("") : '<p class="msg">No se encontraron usuarios.</p>';
 }
 async function cargarUsuarios(){
   const { data, error } = await sb.rpc("admin_listar_usuarios");
   if (error) { document.getElementById("usrList").innerHTML = '<p class="msg">No se pudo cargar. ¿Corriste usuarios_admin.sql en Supabase?</p>'; return; }
   USUARIOS = data || [];
   document.getElementById("usrTotal").textContent = USUARIOS.length ? USUARIOS[0].total : 0;
+  document.getElementById("usrSaldoTotal").textContent = "$" + Number(USUARIOS.length ? USUARIOS[0].saldo_total : 0).toFixed(2);
   pintarUsuarios();
 }
 document.querySelector('.tab[data-tab="usuarios"]').addEventListener("click", cargarUsuarios);
 document.getElementById("usrRefresh").addEventListener("click", cargarUsuarios);
 document.getElementById("usrSearch").addEventListener("input", pintarUsuarios);
+document.querySelector(".usr-sort").addEventListener("click", (e) => { const b = e.target.closest(".fp-chip"); if (!b) return; ORDEN_USR = b.dataset.o; e.currentTarget.querySelectorAll(".fp-chip").forEach(x => x.classList.toggle("on", x === b)); pintarUsuarios(); });
 </script>
 <!-- NAVIDAD:INICIO (se activa solo del 1 de dic al 6 de ene; ?navidad=1 para verla fuera de fecha, ?navidad=0 para apagarla) -->
 <style id="navidad">

@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="UTF-8">
+<html lang="es"><head>
+<script id="biz-early">try{var k=Object.keys(localStorage).filter(function(x){return /^sb-.+-auth-token$/.test(x)})[0],u=k&&JSON.parse(localStorage.getItem(k)).user.id;if(u&&localStorage.getItem("fpBiz")===u){document.documentElement.classList.add("biz");if(/(^|\/)(index\.html)?$/.test(location.pathname))location.replace("negocio.html")}}catch(e){}</script>
+<meta charset="UTF-8">
 <!-- OPTIMIZACIÓN Y ETIQUETAS SEO PARA GOOGLE -->
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <meta name="googlebot" content="index, follow">
@@ -288,6 +290,16 @@ html.logged .wallet{display:none!important}
 @media(min-width:1000px){.sk{grid-template-columns:repeat(4,1fr)}}
 @media(prefers-reduced-motion:reduce){.cat-card,.sk-card{animation:none}.cat-card-media{transition:none}}
 </style>
+<style id="nombres">
+html:not(.logged) #catSections{display:none}
+.nm-group{margin-bottom:26px}
+.nm-group h3{display:flex;align-items:center;gap:10px;font-size:1rem;font-weight:800;margin-bottom:12px;color:#fff;letter-spacing:-.01em}
+.nm-group h3 span{font-size:.72rem;font-weight:800;color:#8DB4F5;background:#1A2B48;border-radius:20px;padding:2px 10px}
+.nm-wrap{display:flex;flex-wrap:wrap;gap:9px}
+.nm-chip{display:inline-flex;align-items:center;gap:9px;background:#13213A;border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 6px;font-weight:700;font-size:.86rem;color:#EAF0FA}
+.nm-chip i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:.78rem;color:#fff}
+.nm-cta{margin-top:6px}
+</style>
 </head><body>
 <header><div class="w hb">
   <a href="#top" class="brand"><img src="logo.png" alt="FariPlay" onerror="this.outerHTML='<b>FariPlay</b>'"></a>
@@ -328,7 +340,8 @@ html.logged .wallet{display:none!important}
 <section class="hero only-in"><div class="w"><div class="hero-carousel" id="heroCarousel"><div class="hc-track" id="hcTrack"></div><div class="hc-dots" id="hcDots"></div></div></div></section>
 <div class="shop-bar only-in"><div class="w"><div class="find"><input id="storeSearch" type="search" placeholder="¿Qué juego quieres recargar?" aria-label="Buscar juego"><button type="button" onclick="document.getElementById('paquetes').scrollIntoView()">Buscar</button></div><div class="chips" id="chips"></div></div></div>
 <section class="sec" id="paquetes"><div class="w">
-  <div class="sec-h"><h2>Catálogo</h2><p>Elige tu juego o tarjeta y mira los productos disponibles.</p></div>
+  <div class="sec-h"><h2>Catálogo</h2><p class="only-out">Juegos y tarjetas disponibles. Crea tu cuenta gratis para ver precios y comprar.</p><p class="only-in">Elige tu juego o tarjeta y mira los productos disponibles.</p></div>
+  <div id="catNombres" class="only-out"></div>
   <div id="catSections"><div class="sk"><div class="sk-card"></div><div class="sk-card"></div><div class="sk-card"></div><div class="sk-card"></div><div class="sk-card"></div><div class="sk-card"></div></div></div>
 </div></section>
 <section class="sec only-out" id="accesos"><div class="w">
@@ -668,6 +681,28 @@ function armar(){if(ch.dataset.listo)return;var secs=cs.querySelectorAll(".cat-s
 new MutationObserver(function(){armar();aplicar()}).observe(cs,{childList:true});armar();
 ch.addEventListener("click",function(e){var b=e.target.closest(".fpchip");if(!b)return;activa=b.dataset.t;ch.querySelectorAll(".fpchip").forEach(function(x){x.classList.toggle("on",x===b)});aplicar()});
 })();
+</script>
+<script id="nombres-js">
+(function(){
+var cs=document.getElementById("catSections"),dest=document.getElementById("catNombres");if(!cs||!dest)return;
+var esc=function(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+function color(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return "hsl("+h+",62%,48%)"}
+function armar(){var secs=cs.querySelectorAll(".cat-section");if(!secs.length)return;var html="";
+ secs.forEach(function(sc){var t=sc.querySelector(".cat-section-title"),nom=[].slice.call(sc.querySelectorAll(".cat-card-name")).map(function(n){return n.textContent.trim()}).filter(Boolean);if(!nom.length)return;
+  html+='<div class="nm-group"><h3>'+esc(t?t.textContent:"")+'<span>'+nom.length+'</span></h3><div class="nm-wrap">'+nom.map(function(n){return '<span class="nm-chip"><i style="background:'+color(n)+'">'+esc(Array.from(n)[0].toUpperCase())+'</i>'+esc(n)+'</span>'}).join("")+'</div></div>'});
+ if(html)dest.innerHTML=html+'<a class="b yel nm-cta" href="auth.html?modo=signup">Crear cuenta para ver precios</a>'}
+new MutationObserver(armar).observe(cs,{childList:true});armar();
+})();
+</script>
+<script id="biz-js">
+(function(){
+var cli=window.fpSb||(typeof sb!=="undefined"?sb:null);if(!cli)return;var H=document.documentElement;
+cli.auth.getSession().then(async function(r){var s=r.data&&r.data.session;
+ if(!s){try{localStorage.removeItem("fpBiz")}catch(e){}H.classList.remove("biz");return}
+ var c=await cli.from("cuentas_negocio").select("activo").eq("user_id",s.user.id).maybeSingle(),es=!!(c.data&&c.data.activo);
+ try{es?localStorage.setItem("fpBiz",s.user.id):localStorage.removeItem("fpBiz")}catch(e){}
+ H.classList.toggle("biz",es);
+ if(es){location.replace("negocio.html");return;var l=document.querySelector('#nav a[href="perfil.html"]');if(l&&!document.querySelector('#nav a[href="negocio.html"]'))l.insertAdjacentHTML("beforebegin",'<a href="negocio.html" class="nav-link">Panel de negocio</a>')}})})();
 </script>
 <!-- NAVIDAD:INICIO (se activa solo del 1 de dic al 6 de ene; ?navidad=1 para verla fuera de fecha, ?navidad=0 para apagarla) -->
 <style id="navidad">
